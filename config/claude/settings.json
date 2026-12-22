@@ -1,0 +1,124 @@
+{
+  "env": {
+    "DOCKER_HOST": "unix://@HOME@/.local/state/freihafen/sock/router.sock",
+    "CONTAINER_HOST": "unix://@HOME@/.local/state/freihafen/sock/router.sock",
+    "DOCKER_BUILDKIT": "0",
+    "COMPOSE_BAKE": "false"
+  },
+  "permissions": {
+    "defaultMode": "auto",
+    "blockReadsOutsideWorkingDirectories": true,
+    "blockWritesOutsideWorkingDirectories": true,
+    "deny": [
+      "mcp__ccd_directory__request_directory",
+      "mcp__ccd_directory__change_directory",
+      "mcp__terminal__*",
+      "mcp__claude-in-chrome__*",
+      "mcp__Claude_Browser__file_upload",
+      "ListAgents",
+      "Edit(//**/.git/hooks/**)",
+      "Edit(//**/.git/config)",
+      "Edit(//**/.git/config.worktree)",
+      "Edit(//**/.git/remotes/**)",
+      "Edit(//**/.git/branches/**)",
+      "Edit(//**/.git/objects/info/alternates)",
+      "Edit(//**/.mcp.json)",
+      "Edit(//**/.gitmodules)",
+      "Edit(//**/.vscode/**)",
+      "Edit(//**/.idea/**)",
+      "Edit(//**/.codex/**)",
+      "Edit(//**/.agents/**)",
+      "Edit(//**/AGENTS.md)",
+      "Edit(//**/AGENTS.override.md)",
+      "Edit(//**/CLAUDE.md)",
+      "Edit(//**/CLAUDE.local.md)",
+      "Read(//var/lib/systemd/coredump/**)",
+      "Read(//var/log/**)",
+      "Read(//var/spool/mail/**)",
+      "Read(//var/mail/**)",
+      "Read(//boot/**)",
+      "Read(//etc/NetworkManager/**)"
+    ]
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {"type": "command", "command": "~/.local/bin/freihafen engine up \"$CLAUDE_PROJECT_DIR\""}
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {"type": "command", "command": "~/.local/bin/freihafen engine end \"$CLAUDE_PROJECT_DIR\"", "timeout": 10}
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "^(mcp__ccd_(session_mgmt|session|sidebar|window)__.*|SendMessage)$",
+        "hooks": [
+          {"type": "command", "command": "~/.local/bin/freihafen family pre", "timeout": 10, "onFailure": "block"}
+        ]
+      },
+      {
+        "matcher": "^(Bash|Monitor)$",
+        "hooks": [
+          {"type": "command", "command": "~/.local/bin/freihafen engine hold \"$CLAUDE_PROJECT_DIR\"", "timeout": 10}
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "^(mcp__ccd_session_mgmt__list_sessions|mcp__ccd_session__(start_session|hand_off_to_session))$",
+        "hooks": [
+          {"type": "command", "command": "~/.local/bin/freihafen family post", "timeout": 10}
+        ]
+      },
+      {
+        "matcher": "^(Bash|Monitor)$",
+        "hooks": [
+          {"type": "command", "command": "~/.local/bin/freihafen engine release \"$CLAUDE_PROJECT_DIR\"", "timeout": 10}
+        ]
+      }
+    ]
+  },
+  "sandbox": {
+    "enabled": true,
+    "failIfUnavailable": true,
+    "autoAllowBashIfSandboxed": true,
+    "allowUnsandboxedCommands": false,
+    "network": {
+      "allowAllUnixSockets": true
+    },
+    "filesystem": {
+      "denyRead": [
+        "~/",
+        "/run",
+        "/tmp/*",
+        "/tmp/.X11-unix",
+        "/tmp/.ICE-unix",
+        "/tmp/.org.chromium.Chromium.*",
+        "/var/lib/systemd/coredump",
+        "/var/log",
+        "/var/spool/mail",
+        "/var/mail",
+        "/boot",
+        "/etc/NetworkManager"
+      ],
+      "allowRead": [
+        "~/.gitconfig",
+        "~/.local/state/freihafen/sock",
+        "~/.claude/skills",
+        "~/.claude/plugins/cache",
+        "~/.claude/plugins/marketplaces",
+        "/tmp/claude",
+        "/tmp/claude-@UID@",
+        "/tmp/claude-http-*.sock",
+        "/tmp/claude-socks-*.sock",
+        "/tmp/srt-mux-*.sock"
+      ]
+    }
+  }
+}

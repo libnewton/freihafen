@@ -1,0 +1,20 @@
+# Codex defaults for /etc/codex/config.toml, see the README. ~/.codex/config.toml overrides them.
+
+approval_policy = { granular = { sandbox_approval = false, rules = false, skill_approval = false, request_permissions = false, mcp_elicitations = true } }
+default_permissions = "workspace-isolated"
+
+web_search = "live"
+
+# The app's browser checks the sandbox with this profile. Without it, the browser doesn't start.
+[permissions.node_repl]
+description = "Read-only check of the sandbox by the app's browser"
+filesystem = { ":root" = "read" }
+network = { enabled = false }
+
+[shell_environment_policy]
+[shell_environment_policy.set]
+DOCKER_HOST = "unix://@HOME@/.local/state/freihafen/sock/router.sock"
+CONTAINER_HOST = "unix://@HOME@/.local/state/freihafen/sock/router.sock"
+DOCKER_BUILDKIT = "0"
+COMPOSE_BAKE = "false"
+TMPDIR = "@HOME@/.cache/codex-tmp"

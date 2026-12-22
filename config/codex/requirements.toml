@@ -1,0 +1,136 @@
+# Enforced Codex settings for /etc/codex/requirements.toml, see the README.
+# If you already have such a file, merge them by hand.
+
+# Everything runs in the sandbox without asking. Only MCP tools may ask, which the app's browser needs.
+allowed_approval_policies = [{ granular = { sandbox_approval = false, rules = false, skill_approval = false, request_permissions = false, mcp_elicitations = true } }]
+
+default_permissions = "workspace-isolated"
+
+# Drops the hooks in ~/.codex, in projects and in plugins.
+allow_managed_hooks_only = true
+
+[allowed_permission_profiles]
+workspace-isolated = true
+# Defined in config.toml. Defined here, it would clash with the app's own definition.
+node_repl = true
+
+[permissions.workspace-isolated]
+description = "Project rw, minimal runtime reads, resolver files and freihafen reachable"
+
+[permissions.workspace-isolated.filesystem]
+# What isn't listed stays hidden. Don't deny /tmp or :tmpdir, that would void the paths allowed below them.
+":root" = "deny"
+":minimal" = "read"
+"/etc/NetworkManager" = "deny"
+":tmpdir" = "write"
+# /etc/resolv.conf often points to one of these.
+"/run/systemd/resolve/stub-resolv.conf" = "read"
+"/run/systemd/resolve/resolv.conf" = "read"
+"/run/NetworkManager/resolv.conf" = "read"
+"@HOME@/.gitconfig" = "read"
+"@HOME@/.local/state/freihafen/sock" = "read"
+"@HOME@/.local/bin/freihafen" = "read"
+"@HOME@/.codex/plugins/cache/openai-bundled/browser" = "read"
+"@HOME@/.cache/codex-tmp" = "write"
+# Codex runs its own binary in the sandbox. Change this if yours is elsewhere in your home.
+"@HOME@/.npm-global/lib/node_modules/@openai/codex" = "read"
+[permissions.workspace-isolated.filesystem.":workspace_roots"]
+"." = "write"
+".git" = "write"
+# Files that git, editors or agents on the host run or obey stay read-only.
+".git/hooks" = "read"
+".git/config" = "read"
+".git/config.worktree" = "read"
+".git/objects/info/alternates" = "read"
+".git/branches" = "read"
+".git/remotes" = "read"
+".git/worktrees" = "read"
+".git/glab-cli" = "read"
+".git/NOTES_MERGE_WORKTREE" = "read"
+".claude" = "read"
+".mcp.json" = "read"
+".gitmodules" = "read"
+".vscode" = "read"
+".idea" = "read"
+".codex" = "read"
+".agents" = "read"
+".aws" = "read"
+"AGENTS.md" = "read"
+"AGENTS.override.md" = "read"
+"CLAUDE.md" = "read"
+"CLAUDE.local.md" = "read"
+
+[permissions.workspace-isolated.network]
+enabled = true
+# Only matters with network_proxy on, where Docker would need it.
+dangerously_allow_all_unix_sockets = true
+
+[features]
+hooks = true
+network_proxy = false
+computer_use = false
+browser_use_external = false
+browser_use_full_cdp_access = false
+
+# The browser runs outside the sandbox, so it could upload or overwrite any of your files.
+[browser_use]
+allow_history_access = false
+
+[browser_use.default_origin_policy]
+uploads = "deny"
+downloads = "deny"
+full_cdp_access = "deny"
+
+[hooks]
+managed_dir = "@HOME@/.local/bin"
+
+[[hooks.SessionStart]]
+[[hooks.SessionStart.hooks]]
+type = "command"
+command = '@HOME@/.local/bin/freihafen engine up "$PWD"'
+timeout = 60
+statusMessage = "Starting the freihafen engine"
+
+[[hooks.SessionEnd]]
+[[hooks.SessionEnd.hooks]]
+type = "command"
+command = '@HOME@/.local/bin/freihafen engine end "$PWD"'
+timeout = 3   # the maximum here; with onFailure set, Codex wouldn't start
+
+[[hooks.PreToolUse]]
+# A remote app server names the tools without "mcp__".
+matcher = "^(mcp__)?codex_(tui|app)|^mcp__cloud_threads__"
+[[hooks.PreToolUse.hooks]]
+type = "command"
+command = "@HOME@/.local/bin/freihafen family pre"
+timeout = 10
+onFailure = "block"
+
+[[hooks.PreToolUse]]
+matcher = "Bash"
+[[hooks.PreToolUse.hooks]]
+type = "command"
+command = '@HOME@/.local/bin/freihafen engine hold "$PWD"'
+timeout = 10
+
+[[hooks.PostToolUse]]
+matcher = "Bash"
+[[hooks.PostToolUse.hooks]]
+type = "command"
+command = '@HOME@/.local/bin/freihafen engine release "$PWD"'
+timeout = 10
+
+[[hooks.PostToolUse]]
+matcher = "^mcp__codex_(tui|app)__"
+[[hooks.PostToolUse.hooks]]
+type = "command"
+command = "@HOME@/.local/bin/freihafen family post"
+timeout = 10
+
+[[hooks.PermissionRequest]]
+matcher = "^mcp__codex_(tui|app)__(create_thread|send_message_to_thread|fork_thread|handoff_thread)$"
+[[hooks.PermissionRequest.hooks]]
+type = "command"
+command = "@HOME@/.local/bin/freihafen family permit"
+timeout = 10
+onFailure = "block"
