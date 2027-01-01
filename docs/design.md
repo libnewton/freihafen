@@ -77,6 +77,7 @@ The session tools of Claude Desktop and the thread tools of Codex can read and c
 - Claude's session list shows only these. Searching all transcripts is refused.
 - Codex's thread lists, automations and cloud threads are refused, because they can't be limited to a project.
 - Claude can't start sessions in other folders, on other hosts or for other repositories.
+- Claude can create scheduled tasks, but not list, run, change or delete them. It can't read cloud sessions or clean up worktrees either. These tools reach every project, so the template denies them.
 
 If the check before a call crashes or times out, the call is refused.
 

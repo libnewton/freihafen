@@ -32,6 +32,16 @@ def test_claude_hooks_cover_the_tools_family_handles():
     assert not matching(CLAUDE, "PreToolUse", "Read")
 
 
+def test_claude_tools_that_reach_every_project_are_denied():
+    deny = CLAUDE["permissions"]["deny"]
+    for tool in ("list_scheduled_tasks", "list_task_runs", "run_scheduled_task",
+                 "update_scheduled_task", "delete_scheduled_task"):
+        assert f"mcp__scheduled-tasks__{tool}" in deny, tool
+    for tool in ("get_storage_usage", "clean_up_worktrees", "discard_kept_worktree"):
+        assert f"mcp__ccd_host__{tool}" in deny, tool
+    assert "mcp__claude-code-remote__*" in deny and "RemoteTrigger" in deny
+
+
 def test_claude_family_hook_blocks_when_it_fails():
     for matcher, h in hooks(CLAUDE, "PreToolUse"):
         if "family" in h["command"]:
