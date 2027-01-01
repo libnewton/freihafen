@@ -43,7 +43,7 @@ The Claude Code settings apply to **all your projects**, so read [the template](
 
 - turns on the sandbox and auto mode
 - blocks file access outside the project
-- turns off some tools, such as Claude in Chrome
+- turns off some tools, such as Claude in Chrome and those that manage scheduled tasks
 
 ## Install
 
@@ -51,7 +51,7 @@ You need:
 
 - Linux with systemd and cgroup v2
 - Python 3.12 or later as `/usr/bin/python3`, and [uv](https://docs.astral.sh/uv/getting-started/installation/)
-- Claude Code 2.1.295 or later
+- the current version of Claude Code or Codex, older ones aren't supported
 - a subuid and subgid range for your user, which `grep "^$USER:" /etc/subuid /etc/subgid` shows
 - on Ubuntu, an AppArmor setting that allows unprivileged user namespaces, as for Claude Code's sandbox
 

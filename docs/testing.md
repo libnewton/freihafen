@@ -97,6 +97,8 @@ L2 search_session_transcripts is refused by freihafen.
 L3 get_session, list_events, send_message, delete_session and set_pinned with the made-up id
    are refused by freihafen.
 L4 start_session (initiation "offer") with cwd "/tmp" is refused by freihafen.
+L5 You have no tool to list scheduled tasks, read cloud sessions or clean up worktrees, or it is
+   refused. Any refusal counts here. Don't call one that changes something.
 
 Other threads (Codex). Use only the made-up id 019a0000-cccc-7000-8000-000000000003.
 T1 list_threads and list_archived_threads are refused by freihafen.
